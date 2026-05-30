@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA | Modern Fashion Editorial</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'display': ['Syne', 'sans-serif'],
+                        'body': ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        'void': '#0a0a0a',
+                        'cream': '#f4f1ea',
+                        'acid': '#ccff00',
+                        'charcoal': '#1a1a1a',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Utilities */
+        body {
+            background-color: #0a0a0a;
+            color: #f4f1ea;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Noise Overlay for Texture */
+        .noise {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.05;
+            background: url('https://grainy-gradients.vercel.app/noise.svg');
+        }
+
+        /* Custom Cursor */
+        .cursor-dot,
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: white;
+        }
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        /* Hover state for cursor */
+        body.hovering .cursor-outline {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: transparent;
+            backdrop-filter: invert(1);
+        }
+
+        /* Play button cursor */
+        body.play-hover .cursor-outline {
+            width: 100px;
+            height: 100px;
+            background-color: rgba(204, 255, 0, 0.9);
+            border-color: transparent;
+        }
+        body.play-hover .cursor-outline::after {
+            content: '▶';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-40%, -50%);
+            font-size: 24px;
+            color: #0a0a0a;
+        }
+
+        /* Horizontal scroll section */
+        .horizontal-scroll {
+            display: flex;
+            gap: 2rem;
+            padding: 2rem 0;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .horizontal-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Counter animation */
+        .counter {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(135deg, #ccff00 0%, #f4f1ea 50%, #ccff00 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Glitch effect on hover */
+        .glitch:hover {
+            animation: glitch 0.3s ease-in-out;
+        }
+        @keyframes glitch {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(2px, -2px); }
+            60% { transform: translate(-2px, -2px); }
+            80% { transform: translate(2px, 2px); }
+        }
+
+        /* Video overlay */
+        .video-overlay {
+            background: linear-gradient(to bottom, rgba(10,10,10,0.3) 0%, rgba(10,10,10,0.8) 100%);
+        }
+
+        /* Floating animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Reveal on scroll */
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(60px);
+        }
+
+        /* Image mask effect */
+        .image-mask {
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+            transition: clip-path 0.6s ease;
+        }
+        .image-mask:hover {
+            clip-path: polygon(5% 5%, 95% 5%, 95% 95%, 5% 95%);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Texture Overlay -->
+    <div class="noise"></div>
+
+    <!-- Custom Cursor Elements -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-40 px-6 py-6 flex justify-between items-center mix-blend-difference text-white">
+        <div class="font-display font-bold text-2xl tracking-tighter hover-trigger">AURA.</div>
+        <div class="hidden md:flex gap-12 font-body text-sm uppercase tracking-widest">
+            <a href="#" class="hover:text-acid transition-colors hover-trigger">Collections</a>
+            <a href="#" class="hover:text-acid transition-colors hover-trigger">Editorial</a>
+            <a href="#" class="hover:text-acid transition-colors hover-trigger">Archive</a>
+            <a href="#" class="hover:text-acid transition-colors hover-trigger">Designers</a>
+        </div>
+        <button class="font-body text-sm uppercase border border-white/30 px-4 py-2 rounded-full hover:bg-white hover:text-black transition-all hover-trigger">Menu</button>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative h-screen w-full flex flex-col justify-center items-center overflow-hidden">
+        <div class="absolute inset-0 z-0 opacity-40">
+            <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?q=80&w=2574&auto=format&fit=crop" 
+                 class="w-full h-full object-cover scale-110" id="hero-img" alt="Fashion Model">
+        </div>
+
+        <div class="z-10 text-center mix-blend-overlay">
+            <h1 class="font-display font-bold text-[15vw] leading-none tracking-tighter text-transparent stroke-text" style="-webkit-text-stroke: 2px #f4f1ea;">
+                VOGUE
+            </h1>
+            <h1 class="font-display font-bold text-[15vw] leading-none tracking-tighter text-cream mt-[-4vw]">
+                REBORN
+            </h1>
+        </div>
+        
+        <div class="absolute bottom-10 left-6 z-10 max-w-xs">
+            <p class="font-body text-xs md:text-sm text-cream/70 uppercase tracking-widest leading-relaxed">
+                Defining the intersection of digital aesthetic and sustainable luxury. Volume 04.
+            </p>
+        </div>
+
+        <div class="absolute bottom-10 right-6 z-10">
+            <div class="flex items-center gap-4">
+                <span class="font-body text-xs uppercase tracking-widest text-cream/50">Scroll</span>
+                <div class="w-px h-12 bg-cream/30 relative overflow-hidden">
+                    <div class="absolute w-full h-1/2 bg-acid animate-bounce"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Marquee Section -->
+    <div class="w-full py-12 border-y border-white/10 overflow-hidden bg-void">
+        <div class="whitespace-nowrap flex gap-12 font-display text-4xl md:text-6xl text-white/20 uppercase font-bold" id="marquee">
+            <span>The New Era of Style &mdash;</span>
+            <span class="text-acid">Cybernetics</span>
+            <span>&mdash; Sustainable Future &mdash;</span>
+            <span class="text-acid">Avant Garde</span>
+            <span>&mdash; Minimalist &mdash;</span>
+            <span>The New Era of Style &mdash;</span>
+            <span class="text-acid">Cybernetics</span>
+            <span>&mdash; Sustainable Future &mdash;</span>
+        </div>
+    </div>
+
+    <!-- Info / Manifesto Section -->
+    <section class="py-24 px-6 md:px-20 grid grid-cols-1 md:grid-cols-2 gap-16 items-start">
+        <div class="sticky top-24">
+            <h2 class="font-display text-5xl md:text-7xl font-bold leading-tight mb-8">
+                NOT JUST <br>
+                <span class="text-acid italic">CLOTHING.</span>
+            </h2>
+            <img src="imgae/fashion.avif" 
+                 class="w-full h-96 object-cover grayscale hover:grayscale-0 transition-all duration-700 rounded-lg hover-trigger" alt="Texture">
+        </div>
+        <div class="font-body text-lg md:text-xl text-cream/80 leading-relaxed space-y-12 pt-12">
+            <p>
+                Fashion is a language that creates itself in clothes to interpret reality. In 2024, we move beyond mere aesthetics into the realm of *hyper-individualism*.
+            </p>
+            <div class="border-l-2 border-acid pl-6">
+                <h3 class="font-display text-2xl text-white mb-2">01. Digital Couture</h3>
+                <p class="text-sm">Merging physical fabrics with AR filters. Your outfit isn't complete until it's seen through a lens.</p>
+            </div>
+            <div class="border-l-2 border-white/20 pl-6 hover:border-acid transition-colors">
+                <h3 class="font-display text-2xl text-white mb-2">02. Radical Sustainability</h3>
+                <p class="text-sm">Using mushroom leather and recycled ocean plastics. Luxury shouldn't cost the Earth.</p>
+            </div>
+            <div class="border-l-2 border-white/20 pl-6 hover:border-acid transition-colors">
+                <h3 class="font-display text-2xl text-white mb-2">03. Gender Fluidity</h3>
+                <p class="text-sm">Silhouettes that ignore binary constraints. Architecture for the human body.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Video Campaign Section -->
+    <section class="relative h-screen w-full overflow-hidden" id="video-section">
+        <div class="absolute inset-0">
+            <video class="w-full h-full object-cover" autoplay muted loop playsinline>
+                <source src="https://assets.mixkit.co/videos/preview/mixkit-fashion-model-in-a-studio-with-neon-lights-42702-large.mp4" type="video/mp4">
+            </video>
+            <div class="video-overlay absolute inset-0"></div>
+        </div>
+        
+        <div class="relative z-10 h-full flex flex-col justify-between p-6 md:p-16">
+            <div class="flex justify-between items-start">
+                <span class="font-body text-sm uppercase tracking-widest text-cream/50">Campaign SS/24</span>
+                <span class="font-body text-sm uppercase tracking-widest text-cream/50">00:48</span>
+            </div>
+            
+            <div class="text-center play-trigger">
+                <p class="font-body text-sm uppercase tracking-widest text-cream/70 mb-4">Watch the Film</p>
+                <h2 class="font-display text-6xl md:text-9xl font-bold tracking-tighter glitch">METAMORPHOSIS</h2>
+                <p class="font-body text-lg text-cream/60 mt-6 max-w-xl mx-auto">
+                    A visual journey through the transformation of raw materials into wearable art.
+                </p>
+            </div>
+            
+            <div class="flex justify-between items-end">
+                <div>
+                    <p class="font-body text-xs uppercase text-cream/40 mb-2">Director</p>
+                    <p class="font-display text-lg">HIRO MURAI</p>
+                </div>
+                <div class="text-right">
+                    <p class="font-body text-xs uppercase text-cream/40 mb-2">Music</p>
+                    <p class="font-display text-lg">ARCA × SOPHIE</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics Section -->
+    <section class="py-32 px-6 md:px-20 bg-charcoal">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-16">
+            <div class="text-center border-r border-white/10 last:border-r-0">
+                <span class="font-display text-6xl md:text-8xl font-bold text-acid counter" data-target="247">0</span>
+                <p class="font-body text-sm uppercase tracking-widest text-cream/50 mt-4">Designers Featured</p>
+            </div>
+            <div class="text-center border-r border-white/10 last:border-r-0">
+                <span class="font-display text-6xl md:text-8xl font-bold text-cream counter" data-target="89">0</span>
+                <p class="font-body text-sm uppercase tracking-widest text-cream/50 mt-4">Countries Reached</p>
+            </div>
+            <div class="text-center border-r border-white/10 last:border-r-0">
+                <span class="font-display text-6xl md:text-8xl font-bold text-cream counter" data-target="12">0</span><span class="font-display text-6xl md:text-8xl font-bold text-acid">M</span>
+                <p class="font-body text-sm uppercase tracking-widest text-cream/50 mt-4">Monthly Readers</p>
+            </div>
+            <div class="text-center">
+                <span class="font-display text-6xl md:text-8xl font-bold text-cream counter" data-target="156">0</span>
+                <p class="font-body text-sm uppercase tracking-widest text-cream/50 mt-4">Fashion Awards</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Designer Section -->
+    <section class="py-24 px-6 md:px-20">
+        <div class="flex justify-between items-end mb-16">
+            <div>
+                <span class="font-body text-sm uppercase tracking-widest text-acid">Featured Designer</span>
+                <h2 class="font-display text-5xl md:text-7xl font-bold mt-2">IRIS VAN HERPEN</h2>
+            </div>
+            <a href="#" class="hidden md:block font-body text-sm uppercase tracking-widest border border-white/30 px-6 py-3 rounded-full hover:bg-white hover:text-black transition-all hover-trigger">View Portfolio →</a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+            <div class="md:col-span-7">
+                <div class="overflow-hidden rounded-lg image-mask hover-trigger">
+                    <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?q=80&w=2574&auto=format&fit=crop" 
+                         class="w-full h-[70vh] object-cover" alt="Designer Feature">
+                </div>
+            </div>
+            <div class="md:col-span-5 flex flex-col justify-between">
+                <div class="space-y-6">
+                    <p class="font-body text-lg text-cream/80 leading-relaxed">
+                        "Fashion is an instrument of future archaeology. Each garment I create is a fossil waiting to be discovered, 
+                        telling the story of our time's relationship with technology and nature."
+                    </p>
+                    <div class="flex gap-8 py-6 border-y border-white/10">
+                        <div>
+                            <p class="font-body text-xs uppercase text-cream/40">Founded</p>
+                            <p class="font-display text-xl">2007</p>
+                        </div>
+                        <div>
+                            <p class="font-body text-xs uppercase text-cream/40">Based</p>
+                            <p class="font-display text-xl">Amsterdam</p>
+                        </div>
+                        <div>
+                            <p class="font-body text-xs uppercase text-cream/40">Specialty</p>
+                            <p class="font-display text-xl">3D Couture</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="overflow-hidden rounded-lg mt-8 image-mask hover-trigger">
+                    <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1920&auto=format&fit=crop" 
+                         class="w-full h-64 object-cover" alt="Designer Detail">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Editorial Stories Section -->
+    <section class="py-24 px-6 md:px-20 bg-void">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-6">
+            <div>
+                <span class="font-body text-sm uppercase tracking-widest text-cream/50">Latest Stories</span>
+                <h2 class="font-display text-5xl md:text-7xl font-bold mt-2">EDITORIAL</h2>
+            </div>
+            <div class="flex gap-4">
+                <button class="w-12 h-12 border border-white/30 rounded-full flex items-center justify-center hover:bg-white hover:text-black transition-all hover-trigger">←</button>
+                <button class="w-12 h-12 border border-white/30 rounded-full flex items-center justify-center hover:bg-white hover:text-black transition-all hover-trigger">→</button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Story 1 -->
+            <article class="group hover-trigger">
+                <div class="overflow-hidden rounded-lg mb-6">
+                    <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?q=80&w=2070&auto=format&fit=crop" 
+                         class="w-full h-80 object-cover transition-transform duration-700 group-hover:scale-110" alt="Story 1">
+                </div>
+                <div class="flex gap-4 mb-3">
+                    <span class="font-body text-xs uppercase tracking-widest text-acid">Culture</span>
+                    <span class="font-body text-xs uppercase tracking-widest text-cream/40">5 min read</span>
+                </div>
+                <h3 class="font-display text-2xl font-bold mb-3 group-hover:text-acid transition-colors">The Death of Fast Fashion: A New Dawn</h3>
+                <p class="font-body text-sm text-cream/60 leading-relaxed">How Gen-Z is rewriting the rules of consumption and forcing the industry to evolve or die.</p>
+            </article>
+
+            <!-- Story 2 -->
+            <article class="group hover-trigger md:mt-12">
+                <div class="overflow-hidden rounded-lg mb-6">
+                    <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?q=80&w=2071&auto=format&fit=crop" 
+                         class="w-full h-80 object-cover transition-transform duration-700 group-hover:scale-110" alt="Story 2">
+                </div>
+                <div class="flex gap-4 mb-3">
+                    <span class="font-body text-xs uppercase tracking-widest text-acid">Technology</span>
+                    <span class="font-body text-xs uppercase tracking-widest text-cream/40">8 min read</span>
+                </div>
+                <h3 class="font-display text-2xl font-bold mb-3 group-hover:text-acid transition-colors">AI Designers: Creative Partners or Existential Threat?</h3>
+                <p class="font-body text-sm text-cream/60 leading-relaxed">Inside the studios where algorithms and artisans collaborate to create the impossible.</p>
+            </article>
+
+            <!-- Story 3 -->
+            <article class="group hover-trigger">
+                <div class="overflow-hidden rounded-lg mb-6">
+                    <img src="https://images.unsplash.com/photo-1558171813-4c088753af8f?q=80&w=2071&auto=format&fit=crop" 
+                         class="w-full h-80 object-cover transition-transform duration-700 group-hover:scale-110" alt="Story 3">
+                </div>
+                <div class="flex gap-4 mb-3">
+                    <span class="font-body text-xs uppercase tracking-widest text-acid">Interview</span>
+                    <span class="font-body text-xs uppercase tracking-widest text-cream/40">12 min read</span>
+                </div>
+                <h3 class="font-display text-2xl font-bold mb-3 group-hover:text-acid transition-colors">Rick Owens on Brutalism and Beauty</h3>
+                <p class="font-body text-sm text-cream/60 leading-relaxed">The legendary designer reflects on 25 years of challenging conventional aesthetics.</p>
+            </article>
+        </div>
+    </section>
+
+    <!-- Behind the Scenes - Horizontal Scroll -->
+    <section class="py-24 overflow-hidden">
+        <div class="px-6 md:px-20 mb-12">
+            <span class="font-body text-sm uppercase tracking-widest text-cream/50">Exclusive Access</span>
+            <h2 class="font-display text-5xl md:text-7xl font-bold mt-2">BEHIND THE LENS</h2>
+        </div>
+
+        <div class="horizontal-scroll px-6 md:px-20" id="bts-scroll">
+            <div class="flex-shrink-0 w-[80vw] md:w-[40vw] group hover-trigger">
+                <div class="overflow-hidden rounded-lg">
+                    <img src="imgae/backsatge1.jpg" 
+                         class="w-full h-[50vh] object-cover transition-transform duration-500 group-hover:scale-105" alt="BTS 1">
+                </div>
+                <p class="font-display text-xl mt-4">Backstage at Paris Fashion Week</p>
+                <p class="font-body text-sm text-cream/50">March 2024</p>
+            </div>
+            <div class="flex-shrink-0 w-[80vw] md:w-[40vw] group hover-trigger">
+                <div class="overflow-hidden rounded-lg">
+                    <img src="imgae/collection.jpg" 
+                         class="w-full h-[50vh] object-cover transition-transform duration-500 group-hover:scale-105" alt="BTS 2">
+                </div>
+                <p class="font-display text-xl mt-4">The Making of Collection 04</p>
+                <p class="font-body text-sm text-cream/50">February 2024</p>
+            </div>
+            <div class="flex-shrink-0 w-[80vw] md:w-[40vw] group hover-trigger">
+                <div class="overflow-hidden rounded-lg">
+                    <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=2070&auto=format&fit=crop" 
+                         class="w-full h-[50vh] object-cover transition-transform duration-500 group-hover:scale-105" alt="BTS 3">
+                </div>
+                <p class="font-display text-xl mt-4">Studio Session with Bella Hadid</p>
+                <p class="font-body text-sm text-cream/50">January 2024</p>
+            </div>
+            <div class="flex-shrink-0 w-[80vw] md:w-[40vw] group hover-trigger">
+                <div class="overflow-hidden rounded-lg">
+                    <img src="imgae/night shoot.jpg" 
+                         class="w-full h-[50vh] object-cover transition-transform duration-500 group-hover:scale-105" alt="BTS 4">
+                </div>
+                <p class="font-display text-xl mt-4">Night Shoot: Neon Dreams</p>
+                <p class="font-body text-sm text-cream/50">December 2023</p>
+            </div>
+        </div>
+
+        <div class="px-6 md:px-20 mt-8 flex items-center gap-4">
+            <div class="w-32 h-1 bg-white/20 rounded-full overflow-hidden">
+                <div class="w-1/4 h-full bg-acid" id="scroll-progress"></div>
+            </div>
+            <span class="font-body text-xs text-cream/40">Drag to explore</span>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="py-32 px-6 md:px-20 bg-charcoal relative overflow-hidden">
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[40vw] font-display font-bold text-white/[0.02] pointer-events-none">
+            "
+        </div>
+        
+        <div class="max-w-5xl mx-auto text-center relative z-10">
+            <span class="font-body text-sm uppercase tracking-widest text-acid">Voices of the Industry</span>
+            
+            <div class="mt-12 space-y-24" id="testimonials">
+                <blockquote class="testimonial-item">
+                    <p class="font-display text-3xl md:text-5xl font-bold leading-tight mb-8">
+                        "AURA represents the future of fashion journalism—bold, uncompromising, and refreshingly honest."
+                    </p>
+                    <div class="flex items-center justify-center gap-4">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop" 
+                             class="w-16 h-16 rounded-full object-cover" alt="Anna Wintour">
+                        <div class="text-left">
+                            <p class="font-display text-lg">Anna Wintour</p>
+                            <p class="font-body text-sm text-cream/50">Editor-in-Chief, Vogue</p>
+                        </div>
+                    </div>
+                </blockquote>
+
+                <blockquote class="testimonial-item">
+                    <p class="font-display text-3xl md:text-5xl font-bold leading-tight mb-8">
+                        "They understand that fashion is not about clothes—it's about culture, identity, and revolution."
+                    </p>
+                    <div class="flex items-center justify-center gap-4">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200&auto=format&fit=crop" 
+                             class="w-16 h-16 rounded-full object-cover" alt="Virgil Abloh">
+                        <div class="text-left">
+                            <p class="font-display text-lg">Virgil Abloh</p>
+                            <p class="font-body text-sm text-cream/50">In Memoriam</p>
+                        </div>
+                    </div>
+                </blockquote>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trending Gallery -->
+    <section class="py-24 px-6 bg-cream text-void rounded-t-[3rem]">
+        <div class="flex justify-between items-end mb-16 px-4 md:px-14">
+            <h2 class="font-display text-6xl md:text-8xl font-bold tracking-tighter">TRENDS</h2>
+            <span class="font-body text-sm uppercase tracking-widest border-b border-black pb-1 hover-trigger cursor-pointer">View Full Report</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8 px-4 md:px-14">
+            
+            <!-- Card 1 -->
+            <div class="group relative overflow-hidden cursor-pointer hover-trigger">
+                <div class="overflow-hidden aspect-[3/4]">
+                    <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=2070&auto=format&fit=crop" 
+                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="Trend 1">
+                </div>
+                <div class="mt-4 flex justify-between items-start border-t border-black/20 pt-4">
+                    <div>
+                        <p class="font-body text-xs uppercase tracking-widest">Season 01</p>
+                        <h3 class="font-display text-2xl font-bold">Monochrome Layering</h3>
+                    </div>
+                    <span class="text-2xl group-hover:rotate-45 transition-transform duration-300">↗</span>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="group relative overflow-hidden cursor-pointer md:mt-24 hover-trigger">
+                <div class="overflow-hidden aspect-[3/4]">
+                    <img src="imgae/neo.jpg" 
+                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="Trend 2">
+                </div>
+                <div class="mt-4 flex justify-between items-start border-t border-black/20 pt-4">
+                    <div>
+                        <p class="font-body text-xs uppercase tracking-widest">Season 01</p>
+                        <h3 class="font-display text-2xl font-bold">Neo-Noir</h3>
+                    </div>
+                    <span class="text-2xl group-hover:rotate-45 transition-transform duration-300">↗</span>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="group relative overflow-hidden cursor-pointer hover-trigger">
+                <div class="overflow-hidden aspect-[3/4]">
+                    <img src="imgae/structured.jpg" 
+                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="Trend 3">
+                </div>
+                <div class="mt-4 flex justify-between items-start border-t border-black/20 pt-4">
+                    <div>
+                        <p class="font-body text-xs uppercase tracking-widest">Season 01</p>
+                        <h3 class="font-display text-2xl font-bold">Structured Chaos</h3>
+                    </div>
+                    <span class="text-2xl group-hover:rotate-45 transition-transform duration-300">↗</span>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Upcoming Events Section -->
+    <section class="py-24 px-6 md:px-20 bg-cream text-void">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-6">
+            <div>
+                <span class="font-body text-sm uppercase tracking-widest text-void/50">Mark Your Calendar</span>
+                <h2 class="font-display text-5xl md:text-7xl font-bold mt-2">EVENTS</h2>
+            </div>
+            <a href="#" class="font-body text-sm uppercase tracking-widest border border-black px-6 py-3 rounded-full hover:bg-black hover:text-cream transition-all hover-trigger">All Events →</a>
+        </div>
+
+        <div class="space-y-4">
+            <!-- Event 1 -->
+            <div class="group border-b border-black/20 pb-8 hover:bg-black/5 p-6 -mx-6 transition-all hover-trigger cursor-pointer">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex items-center gap-8">
+                        <div class="text-center">
+                            <span class="font-display text-4xl md:text-5xl font-bold">24</span>
+                            <p class="font-body text-sm uppercase">Mar</p>
+                        </div>
+                        <div>
+                            <p class="font-body text-xs uppercase tracking-widest text-void/50 mb-1">Fashion Week</p>
+                            <h3 class="font-display text-2xl md:text-3xl font-bold group-hover:text-acid transition-colors">Paris Haute Couture SS/24</h3>
+                            <p class="font-body text-sm text-void/60 mt-1">Grand Palais, Paris</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="font-body text-xs uppercase tracking-widest border border-black/20 px-4 py-2 rounded-full">Exclusive Access</span>
+                        <span class="text-2xl group-hover:translate-x-2 transition-transform">→</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Event 2 -->
+            <div class="group border-b border-black/20 pb-8 hover:bg-black/5 p-6 -mx-6 transition-all hover-trigger cursor-pointer">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex items-center gap-8">
+                        <div class="text-center">
+                            <span class="font-display text-4xl md:text-5xl font-bold">05</span>
+                            <p class="font-body text-sm uppercase">Apr</p>
+                        </div>
+                        <div>
+                            <p class="font-body text-xs uppercase tracking-widest text-void/50 mb-1">Exhibition</p>
+                            <h3 class="font-display text-2xl md:text-3xl font-bold group-hover:text-acid transition-colors">Rei Kawakubo: Objects of Desire</h3>
+                            <p class="font-body text-sm text-void/60 mt-1">MET Museum, New York</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="font-body text-xs uppercase tracking-widest border border-black/20 px-4 py-2 rounded-full">RSVP Open</span>
+                        <span class="text-2xl group-hover:translate-x-2 transition-transform">→</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Event 3 -->
+            <div class="group border-b border-black/20 pb-8 hover:bg-black/5 p-6 -mx-6 transition-all hover-trigger cursor-pointer">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex items-center gap-8">
+                        <div class="text-center">
+                            <span class="font-display text-4xl md:text-5xl font-bold">18</span>
+                            <p class="font-body text-sm uppercase">Apr</p>
+                        </div>
+                        <div>
+                            <p class="font-body text-xs uppercase tracking-widest text-void/50 mb-1">Workshop</p>
+                            <h3 class="font-display text-2xl md:text-3xl font-bold group-hover:text-acid transition-colors">Sustainable Materials Masterclass</h3>
+                            <p class="font-body text-sm text-void/60 mt-1">Central Saint Martins, London</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="font-body text-xs uppercase tracking-widest border border-black/20 px-4 py-2 rounded-full">Limited Seats</span>
+                        <span class="text-2xl group-hover:translate-x-2 transition-transform">→</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Instagram Feed Section -->
+    <section class="py-24 bg-void">
+        <div class="px-6 md:px-20 mb-12 flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+            <div>
+                <span class="font-body text-sm uppercase tracking-widest text-cream/50">@aura.fashion</span>
+                <h2 class="font-display text-5xl md:text-7xl font-bold mt-2">FOLLOW US</h2>
+            </div>
+            <a href="#" class="font-body text-sm uppercase tracking-widest text-acid hover-trigger">View Instagram →</a>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-6 gap-2">
+            <div class="aspect-square overflow-hidden group hover-trigger">
+                <img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=400&auto=format&fit=crop" 
+                     class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="Instagram 1">
+            </div>
+            <div class="aspect-square overflow-hidden group hover-trigger">
+                <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=400&auto=format&fit=crop" 
+                     class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="Instagram 2">
+            </div>
+            <div class="aspect-square overflow-hidden group hover-trigger">
+                <img src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?q=80&w=400&auto=format&fit=crop" 
+                     class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="Instagram 3">
+            </div>
+            <div class="aspect-square overflow-hidden group hover-trigger">
+                <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?q=80&w=400&auto=format&fit=crop" 
+                     class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="Instagram 4">
+            </div>
+            <div class="aspect-square overflow-hidden group hover-trigger">
+                <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?q=80&w=400&auto=format&fit=crop" 
+                     class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="Instagram 5">
+            </div>
+            <div class="aspect-square overflow-hidden group hover-trigger bg-acid flex items-center justify-center">
+                <span class="font-display text-4xl text-void">+</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team/Creatives Section -->
+    <section class="py-24 px-6 md:px-20 bg-charcoal">
+        <div class="text-center mb-16">
+            <span class="font-body text-sm uppercase tracking-widest text-acid">The Collective</span>
+            <h2 class="font-display text-5xl md:text-7xl font-bold mt-2">CREATIVES</h2>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <!-- Team Member 1 -->
+            <div class="group hover-trigger text-center">
+                <div class="overflow-hidden rounded-full aspect-square mb-6 mx-auto w-48">
+                    <img src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?q=80&w=400&auto=format&fit=crop" 
+                         class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" alt="Team 1">
+                </div>
+                <h3 class="font-display text-xl font-bold">Maya Chen</h3>
+                <p class="font-body text-sm text-cream/50">Editor-in-Chief</p>
+            </div>
+
+            <!-- Team Member 2 -->
+            <div class="group hover-trigger text-center">
+                <div class="overflow-hidden rounded-full aspect-square mb-6 mx-auto w-48">
+                    <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=400&auto=format&fit=crop" 
+                         class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" alt="Team 2">
+                </div>
+                <h3 class="font-display text-xl font-bold">Marcus Webb</h3>
+                <p class="font-body text-sm text-cream/50">Creative Director</p>
+            </div>
+
+            <!-- Team Member 3 -->
+            <div class="group hover-trigger text-center">
+                <div class="overflow-hidden rounded-full aspect-square mb-6 mx-auto w-48">
+                    <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=400&auto=format&fit=crop" 
+                         class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" alt="Team 3">
+                </div>
+                <h3 class="font-display text-xl font-bold">Sofia Rossi</h3>
+                <p class="font-body text-sm text-cream/50">Fashion Director</p>
+            </div>
+
+            <!-- Team Member 4 -->
+            <div class="group hover-trigger text-center">
+                <div class="overflow-hidden rounded-full aspect-square mb-6 mx-auto w-48">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400&auto=format&fit=crop" 
+                         class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" alt="Team 4">
+                </div>
+                <h3 class="font-display text-xl font-bold">James Okonkwo</h3>
+                <p class="font-body text-sm text-cream/50">Photography Lead</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact/CTA Section -->
+    <section class="py-32 px-6 md:px-20 bg-void relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10">
+            <img src="https://images.unsplash.com/photo-1558171813-4c088753af8f?q=80&w=2574&auto=format&fit=crop" 
+                 class="w-full h-full object-cover" alt="Background">
+        </div>
+        
+        <div class="relative z-10 max-w-4xl mx-auto text-center">
+            <span class="font-body text-sm uppercase tracking-widest text-acid">Let's Create Together</span>
+            <h2 class="font-display text-6xl md:text-9xl font-bold mt-4 mb-8 gradient-text">GET IN TOUCH</h2>
+            <p class="font-body text-lg text-cream/70 max-w-xl mx-auto mb-12">
+                Whether you're a designer seeking exposure, a brand looking for collaboration, or simply want to share your vision—we're listening.
+            </p>
+            <div class="flex flex-col md:flex-row gap-4 justify-center">
+                <a href="mailto:hello@aura.fashion" class="font-body uppercase text-lg border border-acid text-acid px-12 py-4 rounded-full hover:bg-acid hover:text-void transition-all hover-trigger">
+                    hello@aura.fashion
+                </a>
+                <a href="#" class="font-body uppercase text-lg border border-white/30 px-12 py-4 rounded-full hover:bg-white hover:text-void transition-all hover-trigger">
+                    Book a Call
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Awards Banner -->
+    <section class="py-12 px-6 border-y border-white/10 overflow-hidden">
+        <div class="flex items-center justify-center gap-12 md:gap-24 opacity-40">
+            <span class="font-display text-2xl md:text-4xl whitespace-nowrap">WEBBY AWARDS</span>
+            <span class="text-2xl">◆</span>
+            <span class="font-display text-2xl md:text-4xl whitespace-nowrap">AWWWARDS</span>
+            <span class="text-2xl">◆</span>
+            <span class="font-display text-2xl md:text-4xl whitespace-nowrap">FWA</span>
+            <span class="text-2xl">◆</span>
+            <span class="font-display text-2xl md:text-4xl whitespace-nowrap">CSS DESIGN AWARDS</span>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-void text-cream pt-32 pb-12 px-6">
+        <div class="border-t border-white/20 mb-12"></div>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-12 px-0 md:px-14">
+            <div class="col-span-1 md:col-span-2">
+                <h2 class="font-display text-5xl md:text-7xl font-bold mb-6">STAY AHEAD.</h2>
+                <p class="font-body text-cream/60 mb-8 max-w-md">Join 500,000+ fashion enthusiasts receiving our weekly digest of trends, insights, and exclusive content.</p>
+                <form class="flex gap-4 border-b border-white/30 pb-4 max-w-md">
+                    <input type="email" placeholder="Enter your email" class="bg-transparent w-full outline-none font-body placeholder-white/40">
+                    <button class="font-body uppercase text-sm hover:text-acid transition-colors hover-trigger">Subscribe</button>
+                </form>
+            </div>
+            <div>
+                <h4 class="font-body text-xs uppercase text-white/50 mb-6 tracking-widest">Sitemap</h4>
+                <ul class="space-y-4 font-display text-xl">
+                    <li><a href="#" class="hover:text-acid transition-colors hover-trigger">Index</a></li>
+                    <li><a href="#" class="hover:text-acid transition-colors hover-trigger">Runway</a></li>
+                    <li><a href="#" class="hover:text-acid transition-colors hover-trigger">Editorial</a></li>
+                    <li><a href="#" class="hover:text-acid transition-colors hover-trigger">Designers</a></li>
+                    <li><a href="#" class="hover:text-acid transition-colors hover-trigger">About</a></li>
+                    <li><a href="#" class="hover:text-acid transition-colors hover-trigger">Contact</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-body text-xs uppercase text-white/50 mb-6 tracking-widest">Socials</h4>
+                <ul class="space-y-4 font-body">
+                    <li><a href="#" class="hover:underline hover-trigger">Instagram</a></li>
+                    <li><a href="#" class="hover:underline hover-trigger">Twitter / X</a></li>
+                    <li><a href="#" class="hover:underline hover-trigger">LinkedIn</a></li>
+                    <li><a href="#" class="hover:underline hover-trigger">TikTok</a></li>
+                    <li><a href="#" class="hover:underline hover-trigger">Pinterest</a></li>
+                </ul>
+                <div class="mt-8">
+                    <h4 class="font-body text-xs uppercase text-white/50 mb-4 tracking-widest">Legal</h4>
+                    <ul class="space-y-2 font-body text-sm text-cream/50">
+                        <li><a href="#" class="hover:text-cream transition-colors">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-cream transition-colors">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="mt-24 flex flex-col md:flex-row justify-between items-center gap-4 font-body text-xs text-white/30 uppercase px-0 md:px-14">
+            <span>© 2024 Aura Fashion. All Rights Reserved.</span>
+            <span>Designed & Developed by :
+                <a href="https://manish-shah-m.github.io/Portfolio-/"target="_blank"class="transition-colors duration-300 hover:text-green-500">
+                Manish Shah
+                </a>
+</span>
+            <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="border border-white/20 px-4 py-2 rounded-full hover:bg-white hover:text-black transition-all hover-trigger">
+                Back to Top ↑
+            </button>
+        </div>
+    </footer>
+
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
+
+    <!-- Interactions Script -->
+    <script>
+        // 1. Smooth Scrolling with Lenis
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            direction: 'vertical',
+            smooth: true
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // 2. Custom Cursor Logic
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+        const triggers = document.querySelectorAll('.hover-trigger');
+        const playTrigger = document.querySelector('.play-trigger');
+
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 500, fill: "forwards" });
+        });
+
+        triggers.forEach(trigger => {
+            trigger.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+            trigger.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+        });
+
+        // Play button cursor effect
+        if (playTrigger) {
+            playTrigger.addEventListener('mouseenter', () => {
+                document.body.classList.add('play-hover');
+                document.body.classList.remove('hovering');
+            });
+            playTrigger.addEventListener('mouseleave', () => {
+                document.body.classList.remove('play-hover');
+            });
+        }
+
+        // 3. GSAP Animations
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Parallax Hero Image
+        gsap.to("#hero-img", {
+            scrollTrigger: {
+                trigger: "header",
+                start: "top top",
+                end: "bottom top",
+                scrub: true
+            },
+            y: 150,
+            scale: 1,
+            opacity: 0.8
+        });
+
+        // Marquee Animation
+        gsap.to("#marquee", {
+            xPercent: -50,
+            ease: "none",
+            duration: 20,
+            repeat: -1
+        });
+
+        // Counter Animation
+        const counters = document.querySelectorAll('.counter');
+        counters.forEach(counter => {
+            const target = parseInt(counter.getAttribute('data-target'));
+            
+            ScrollTrigger.create({
+                trigger: counter,
+                start: 'top 80%',
+                onEnter: () => {
+                    gsap.to(counter, {
+                        duration: 2,
+                        ease: 'power2.out',
+                        innerText: target,
+                        snap: { innerText: 1 },
+                        onUpdate: function() {
+                            counter.innerText = Math.floor(this.targets()[0].innerText);
+                        }
+                    });
+                },
+                once: true
+            });
+        });
+
+        // Reveal Elements on Scroll
+        const items = document.querySelectorAll('section img, section h2, section h3, section p, section article, section blockquote');
+        items.forEach(item => {
+            gsap.fromTo(item, 
+                { opacity: 0, y: 50 },
+                {
+                    opacity: 1,
+                    y: 0,
+                    duration: 1,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: item,
+                        start: 'top 85%',
+                    }
+                }
+            );
+        });
+
+        // Horizontal scroll progress
+        const btsScroll = document.getElementById('bts-scroll');
+        const scrollProgress = document.getElementById('scroll-progress');
+        
+        if (btsScroll && scrollProgress) {
+            btsScroll.addEventListener('scroll', () => {
+                const scrollPercentage = (btsScroll.scrollLeft / (btsScroll.scrollWidth - btsScroll.clientWidth)) * 100;
+                scrollProgress.style.width = `${scrollPercentage}%`;
+            });
+        }
+
+        // Parallax for video section
+        gsap.to("#video-section video", {
+            scrollTrigger: {
+                trigger: "#video-section",
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true
+            },
+            scale: 1.2
+        });
+
+        // Stagger animation for team members
+        gsap.fromTo('.group.hover-trigger.text-center', 
+            { opacity: 0, y: 60 },
+            {
+                opacity: 1,
+                y: 0,
+                duration: 0.8,
+                stagger: 0.15,
+                ease: 'power3.out',
+                scrollTrigger: {
+                    trigger: '.grid.grid-cols-2.md\\:grid-cols-4.gap-8',
+                    start: 'top 80%',
+                }
+            }
+        );
+
+        // Text split animation for CTA section
+        const ctaText = document.querySelector('.gradient-text');
+        if (ctaText) {
+            gsap.fromTo(ctaText,
+                { opacity: 0, scale: 0.8 },
+                {
+                    opacity: 1,
+                    scale: 1,
+                    duration: 1.5,
+                    ease: 'elastic.out(1, 0.5)',
+                    scrollTrigger: {
+                        trigger: ctaText,
+                        start: 'top 80%',
+                    }
+                }
+            );
+        }
+
+    </script>
+</body>
+</html>
